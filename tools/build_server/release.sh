@@ -8,6 +8,11 @@ out="$out/target/product/scout"
 set -- "$out"/lineage-*-scout.zip
 [[ $# == 1 && -f "$1" ]]
 zip=$1
+# Validate all artifacts before replacing the previous staged release.
+unzip -tq "$zip" >/dev/null
+for partition in boot init_boot vendor_boot dtbo vbmeta; do
+  [[ -s "$out/$partition.img" ]] || { echo "Missing image: $partition" >&2; exit 1; }
+done
 release_dir="$HOME/release/gapps"
 mkdir -p "$release_dir"
 rm -f "$release_dir"/lineage-*-scout*.zip "$release_dir/SHA256SUMS"
